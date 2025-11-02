@@ -1,0 +1,112 @@
+{
+  "users": [
+    {
+      "user_id": "u123",
+      "name": "Sarah Johnson",
+      "headline": "Product Manager at TechNova",
+      "company": "TechNova",
+      "profile_pic": "https://example.com/sarah.jpg",
+      "location": "New York, NY, USA",
+      "last_active": "2025-11-02T15:24:00Z"
+    },
+    {
+      "user_id": "u456",
+      "name": "Alex Chen",
+      "headline": "Head of Product at CloudSync",
+      "company": "CloudSync",
+      "profile_pic": "https://example.com/alex.jpg",
+      "location": "San Francisco, CA, USA",
+      "last_active": "2025-11-02T15:26:00Z"
+    },
+    {
+      "user_id": "u789",
+      "name": "Priya Patel",
+      "headline": "UX Designer | Ex-Google",
+      "company": "Freelance",
+      "profile_pic": "https://example.com/priya.jpg",
+      "location": "Toronto, Canada",
+      "last_active": "2025-11-02T14:50:00Z"
+    }
+  ],
+  "connections": [
+    {
+      "user_id": "u123",
+      "connection_id": "u456",
+      "status": "connected",
+      "connected_since": "2024-09-12"
+    },
+    {
+      "user_id": "u123",
+      "connection_id": "u789",
+      "status": "pending",
+      "connected_since": null
+    },
+    {
+      "user_id": "u456",
+      "connection_id": "u789",
+      "status": "connected",
+      "connected_since": "2023-07-01"
+    }
+  ],
+  "conversations": [
+    {
+      "conversation_id": "c001",
+      "participants": ["u123", "u456"],
+      "last_message": "Hey, would love to catch up about the PM opening!",
+      "last_updated": "2025-11-02T15:25:00Z"
+    },
+    {
+      "conversation_id": "c002",
+      "participants": ["u456", "u789"],
+      "last_message": "Sure, let's sync next week!",
+      "last_updated": "2025-10-28T09:42:00Z"
+    }
+  ],
+  "messages": [
+    {
+      "message_id": "m001",
+      "conversation_id": "c001",
+      "sender_id": "u123",
+      "content": "Hey Alex! Are you still hiring for that PM role at CloudSync?",
+      "timestamp": "2025-11-02T15:20:00Z",
+      "type": "text",
+      "read_by": ["u456"]
+    },
+    {
+      "message_id": "m002",
+      "conversation_id": "c001",
+      "sender_id": "u456",
+      "content": "Hey Sarah! Yes, we actually have a new opening. Would you like to chat more?",
+      "timestamp": "2025-11-02T15:22:00Z",
+      "type": "text",
+      "read_by": ["u123"]
+    },
+    {
+      "message_id": "m003",
+      "conversation_id": "c001",
+      "sender_id": "u123",
+      "content": "Absolutely! Can we set up a quick call?",
+      "timestamp": "2025-11-02T15:25:00Z",
+      "type": "text",
+      "read_by": []
+    },
+    {
+      "message_id": "m004",
+      "conversation_id": "c002",
+      "sender_id": "u789",
+      "content": "Hey Alex, I’ve attached the UX mockups for review.",
+      "timestamp": "2025-10-28T09:40:00Z",
+      "type": "file",
+      "read_by": ["u456"]
+    },
+    {
+      "message_id": "m005",
+      "conversation_id": "c002",
+      "sender_id": "u456",
+      "content": "Looks great, Priya! Sure, let's sync next week!",
+      "timestamp": "2025-10-28T09:42:00Z",
+      "type": "text",
+      "read_by": ["u789"]
+    }
+  ]
+}
