@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '../components/Header';
 
@@ -46,7 +46,7 @@ const sampleMessages: Message[] = [
   },
 ];
 
-export default function ChatRoomPage() {
+function ChatRoomContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const roomName = searchParams.get('room') || 'Unknown Room';
@@ -186,5 +186,22 @@ export default function ChatRoomPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ChatRoomPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+          <Header />
+          <main className="flex-1 flex items-center justify-center">
+            <p className="text-[#2E2E2E]">Loading chat room...</p>
+          </main>
+        </div>
+      }
+    >
+      <ChatRoomContent />
+    </Suspense>
   );
 }
