@@ -1,18 +1,13 @@
 'use client';
 
-import { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Header from '../components/Header';
 
-function JoinRoomContent() {
+export default function JoinRoomPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const roomParam = searchParams.get('room');
-
-  // Initialize state with room name from URL if available
-  // Suspense ensures searchParams is available when this renders
   const [formData, setFormData] = useState({
-    roomName: roomParam ? decodeURIComponent(roomParam) : '',
+    roomName: '',
     password: '',
     displayName: '',
   });
@@ -168,25 +163,5 @@ function JoinRoomContent() {
         </div>
       </main>
     </div>
-  );
-}
-
-// Force dynamic rendering to prevent static generation
-export const dynamic = 'force-dynamic';
-
-export default function JoinRoomPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
-          <Header />
-          <main className="flex-1 flex items-center justify-center">
-            <p className="text-[#2E2E2E]">Loading join room...</p>
-          </main>
-        </div>
-      }
-    >
-      <JoinRoomContent />
-    </Suspense>
   );
 }
