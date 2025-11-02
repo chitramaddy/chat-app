@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '../components/Header';
 
@@ -131,8 +131,17 @@ export default function ChatRoomContent() {
       const data = await response.json();
 
       if (response.ok && data.message) {
-        // Add the message from the server response
-        setMessages((prev) => [...prev, data.message]);
+        // Add the message from the server response (with deduplication)
+        setMessages((prev) => {
+          // Check if message already exists to avoid duplicates
+          const exists = prev.some(
+            (m) => m.message_id === data.message.message_id
+          );
+          if (exists) {
+            return prev;
+          }
+          return [...prev, data.message];
+        });
       } else {
         // If save failed, restore the message to input
         setNewMessage(messageContent);
@@ -192,6 +201,18 @@ export default function ChatRoomContent() {
     });
   };
 
+  // Deduplicate messages by message_id to prevent rendering duplicates
+  const uniqueMessages = useMemo(() => {
+    const seen = new Set<string>();
+    return messages.filter((message) => {
+      if (seen.has(message.message_id)) {
+        return false;
+      }
+      seen.add(message.message_id);
+      return true;
+    });
+  }, [messages]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
       <Header />
@@ -214,15 +235,15 @@ export default function ChatRoomContent() {
                   Loading messages...
                 </p>
               </div>
-            ) : messages.length === 0 ? (
+            ) : uniqueMessages.length === 0 ? (
               <div className="flex items-center justify-center h-full">
                 <p className="text-[#2E2E2E]/60 text-center">
                   No messages yet. Start the conversation!
                 </p>
               </div>
             ) : (
-              messages.map((message, index) => (
-                <div key={message.message_id}>
+              uniqueMessages.map((message, index) => (
+                <div key={`${message.message_id}-${index}`}>
                   <div className="flex items-start gap-3 mb-2">
                     <div className="font-mono font-semibold text-[#4FC3F7] min-w-[120px]">
                       {message.sender_name}:
@@ -234,7 +255,7 @@ export default function ChatRoomContent() {
                       </p>
                     </div>
                   </div>
-                  {index < messages.length - 1 && (
+                  {index < uniqueMessages.length - 1 && (
                     <div className="border-b border-[#4FC3F7] my-4 opacity-30"></div>
                   )}
                 </div>
