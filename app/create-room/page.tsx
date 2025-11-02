@@ -1,0 +1,115 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Header from '../components/Header';
+
+export default function CreateRoomPage() {
+  const router = useRouter();
+  const [formData, setFormData] = useState({
+    roomName: '',
+    password: '',
+    displayName: '',
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Basic validation
+    if (!formData.roomName || !formData.password || !formData.displayName) {
+      alert('Please fill in all fields');
+      return;
+    }
+
+    // For now, just navigate to chat room with hardcoded data
+    // Later this will integrate with the backend
+    router.push(`/chat-room?room=${encodeURIComponent(formData.roomName)}&displayName=${encodeURIComponent(formData.displayName)}`);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+      <Header />
+      
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md">
+          {/* Title */}
+          <h1 className="text-4xl font-bold text-[#2E2E2E] mb-8 text-center">
+            CREATE A ROOM
+          </h1>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl shadow-lg">
+            {/* Room Name */}
+            <div>
+              <label htmlFor="roomName" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+                Specify a Room Name
+              </label>
+              <input
+                type="text"
+                id="roomName"
+                name="roomName"
+                value={formData.roomName}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-[#E0E0E0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4FC3F7] focus:border-transparent transition-all"
+                placeholder="Enter room name"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+                Specify Password
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-[#E0E0E0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4FC3F7] focus:border-transparent transition-all"
+                placeholder="Enter password"
+              />
+            </div>
+
+            {/* Display Name */}
+            <div>
+              <label htmlFor="displayName" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+                Specify Your Display Name
+              </label>
+              <input
+                type="text"
+                id="displayName"
+                name="displayName"
+                value={formData.displayName}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-[#E0E0E0] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#4FC3F7] focus:border-transparent transition-all"
+                placeholder="Enter your display name"
+              />
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full bg-[#4FC3F7] text-white py-3 rounded-lg font-semibold hover:bg-[#4FC3F7]/90 transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              CREATE
+            </button>
+          </form>
+
+          {/* Friendly microcopy */}
+          <p className="text-center text-sm text-[#2E2E2E]/60 mt-6">
+            Let's create your room and start chatting!
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
+
