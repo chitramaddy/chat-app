@@ -11,48 +11,13 @@ interface Message {
   timestamp: string;
 }
 
-// Hardcoded sample messages based on the sample data
-const sampleMessages: Message[] = [
-  {
-    message_id: 'm001',
-    sender_name: 'Sarah Johnson',
-    content: 'Hey Alex! Are you still hiring for that PM role at CloudSync?',
-    timestamp: '2025-11-02T15:20:00Z',
-  },
-  {
-    message_id: 'm002',
-    sender_name: 'Alex Chen',
-    content:
-      'Hey Sarah! Yes, we actually have a new opening. Would you like to chat more?',
-    timestamp: '2025-11-02T15:22:00Z',
-  },
-  {
-    message_id: 'm003',
-    sender_name: 'Sarah Johnson',
-    content: 'Absolutely! Can we set up a quick call?',
-    timestamp: '2025-11-02T15:25:00Z',
-  },
-  {
-    message_id: 'm004',
-    sender_name: 'Priya Patel',
-    content: "Hey Alex, I've attached the UX mockups for review.",
-    timestamp: '2025-10-28T09:40:00Z',
-  },
-  {
-    message_id: 'm005',
-    sender_name: 'Alex Chen',
-    content: "Looks great, Priya! Sure, let's sync next week!",
-    timestamp: '2025-10-28T09:42:00Z',
-  },
-];
-
 export default function ChatRoomContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const roomName = searchParams.get('room') || 'Unknown Room';
   const displayName = searchParams.get('displayName') || 'Guest';
 
-  const [messages, setMessages] = useState<Message[]>(sampleMessages);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
