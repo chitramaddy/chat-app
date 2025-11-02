@@ -19,6 +19,8 @@ export default function ChatRoomContent() {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -29,20 +31,77 @@ export default function ChatRoomContent() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
+  // Load messages when component mounts or room changes
+  useEffect(() => {
+    const loadMessages = async () => {
+      if (!roomName || roomName === 'Unknown Room') {
+        setIsLoading(false);
+        return;
+      }
 
-    if (!newMessage.trim()) return;
+      setIsLoading(true);
+      try {
+        const response = await fetch(
+          `/api/rooms/${encodeURIComponent(roomName)}/messages`
+        );
+        const data = await response.json();
 
-    const message: Message = {
-      message_id: `m${Date.now()}`,
-      sender_name: displayName,
-      content: newMessage,
-      timestamp: new Date().toISOString(),
+        if (response.ok && data.messages) {
+          setMessages(data.messages);
+        } else {
+          console.error('Failed to load messages:', data.error);
+        }
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      } finally {
+        setIsLoading(false);
+      }
     };
 
-    setMessages([...messages, message]);
-    setNewMessage('');
+    loadMessages();
+  }, [roomName]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!newMessage.trim() || isSending) return;
+
+    setIsSending(true);
+    const messageContent = newMessage.trim();
+    setNewMessage(''); // Clear input immediately for better UX
+
+    try {
+      const response = await fetch(
+        `/api/rooms/${encodeURIComponent(roomName)}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            sender_name: displayName,
+            content: messageContent,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.message) {
+        // Add the message from the server response
+        setMessages((prev) => [...prev, data.message]);
+      } else {
+        // If save failed, restore the message to input
+        setNewMessage(messageContent);
+        alert(data.error || 'Failed to send message. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      setNewMessage(messageContent);
+      alert('Failed to send message. Please try again.');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleExitRoom = () => {
@@ -51,13 +110,34 @@ export default function ChatRoomContent() {
     }
   };
 
-  const handleVaporizeHistory = () => {
+  const handleVaporizeHistory = async () => {
     if (
-      confirm(
+      !confirm(
         'Are you sure you want to delete all chat history? This cannot be undone.'
       )
     ) {
-      setMessages([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/rooms/${encodeURIComponent(roomName)}/messages`,
+        {
+          method: 'DELETE',
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessages([]);
+        alert(`Deleted ${data.deleted_count || 0} messages`);
+      } else {
+        alert(data.error || 'Failed to delete messages');
+      }
+    } catch (error) {
+      console.error('Error deleting messages:', error);
+      alert('Failed to delete messages. Please try again.');
     }
   };
 
@@ -85,7 +165,13 @@ export default function ChatRoomContent() {
         {/* Messages Window */}
         <div className="flex-1 bg-white rounded-b-lg shadow-lg overflow-hidden flex flex-col border border-[#E0E0E0]">
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
-            {messages.length === 0 ? (
+            {isLoading ? (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-[#2E2E2E]/60 text-center">
+                  Loading messages...
+                </p>
+              </div>
+            ) : messages.length === 0 ? (
               <div className="flex items-center justify-center h-full">
                 <p className="text-[#2E2E2E]/60 text-center">
                   No messages yet. Start the conversation!
@@ -142,9 +228,10 @@ export default function ChatRoomContent() {
               </button>
               <button
                 onClick={handleSendMessage}
-                className="flex-1 bg-[#2E2E2E] hover:bg-[#2E2E2E]/90 text-white py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
+                disabled={isSending || !newMessage.trim()}
+                className="flex-1 bg-[#2E2E2E] hover:bg-[#2E2E2E]/90 text-white py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Send Message
+                {isSending ? 'Sending...' : 'Send Message'}
               </button>
             </div>
           </div>

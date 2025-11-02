@@ -19,24 +19,57 @@ export default function CreateRoomPage() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!formData.roomName || !formData.password || !formData.displayName) {
       alert('Please fill in all fields');
       return;
     }
 
-    // For now, just navigate to chat room with hardcoded data
-    // Later this will integrate with the backend
-    router.push(`/chat-room?room=${encodeURIComponent(formData.roomName)}&displayName=${encodeURIComponent(formData.displayName)}`);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/rooms/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          roomName: formData.roomName,
+          password: formData.password,
+          displayName: formData.displayName,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || 'Failed to create room');
+        setIsLoading(false);
+        return;
+      }
+
+      // Navigate to chat room on success
+      router.push(
+        `/chat-room?room=${encodeURIComponent(
+          formData.roomName
+        )}&displayName=${encodeURIComponent(formData.displayName)}`
+      );
+    } catch (error) {
+      console.error('Error creating room:', error);
+      alert('Failed to create room. Please try again.');
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
       <Header />
-      
+
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           {/* Title */}
@@ -45,10 +78,16 @@ export default function CreateRoomPage() {
           </h1>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl shadow-lg">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-6 bg-white p-8 rounded-2xl shadow-lg"
+          >
             {/* Room Name */}
             <div>
-              <label htmlFor="roomName" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+              <label
+                htmlFor="roomName"
+                className="block text-sm font-medium text-[#2E2E2E] mb-2"
+              >
                 Specify a Room Name
               </label>
               <input
@@ -64,7 +103,10 @@ export default function CreateRoomPage() {
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-[#2E2E2E] mb-2"
+              >
                 Specify Password
               </label>
               <input
@@ -80,7 +122,10 @@ export default function CreateRoomPage() {
 
             {/* Display Name */}
             <div>
-              <label htmlFor="displayName" className="block text-sm font-medium text-[#2E2E2E] mb-2">
+              <label
+                htmlFor="displayName"
+                className="block text-sm font-medium text-[#2E2E2E] mb-2"
+              >
                 Specify Your Display Name
               </label>
               <input
@@ -97,9 +142,10 @@ export default function CreateRoomPage() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-[#4FC3F7] text-white py-3 rounded-lg font-semibold hover:bg-[#4FC3F7]/90 transition-all duration-200 shadow-md hover:shadow-lg"
+              disabled={isLoading}
+              className="w-full bg-[#4FC3F7] text-white py-3 rounded-lg font-semibold hover:bg-[#4FC3F7]/90 transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              CREATE
+              {isLoading ? 'CREATING...' : 'CREATE'}
             </button>
           </form>
 
@@ -112,4 +158,3 @@ export default function CreateRoomPage() {
     </div>
   );
 }
-
