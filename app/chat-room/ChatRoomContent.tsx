@@ -33,13 +33,15 @@ export default function ChatRoomContent() {
 
   // Load messages when component mounts or room changes
   useEffect(() => {
-    const loadMessages = async () => {
-      if (!roomName || roomName === 'Unknown Room') {
-        setIsLoading(false);
-        return;
-      }
+    if (!roomName || roomName === 'Unknown Room') {
+      setIsLoading(false);
+      return;
+    }
 
-      setIsLoading(true);
+    setIsLoading(true);
+
+    // Load initial messages
+    const loadMessages = async () => {
       try {
         const response = await fetch(
           `/api/rooms/${encodeURIComponent(roomName)}/messages`
@@ -59,6 +61,47 @@ export default function ChatRoomContent() {
     };
 
     loadMessages();
+
+    // Set up real-time updates using Server-Sent Events
+    const eventSource = new EventSource(
+      `/api/rooms/${encodeURIComponent(roomName)}/messages/stream`
+    );
+
+    eventSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'new_messages' && data.messages) {
+          setMessages((prevMessages) => {
+            // Add new messages to the existing ones
+            const prevIds = new Set(prevMessages.map((m) => m.message_id));
+            const uniqueNewMessages = data.messages.filter(
+              (m: Message) => !prevIds.has(m.message_id)
+            );
+
+            if (uniqueNewMessages.length > 0) {
+              return [...prevMessages, ...uniqueNewMessages];
+            }
+            return prevMessages;
+          });
+        } else if (data.type === 'messages_updated' && data.messages) {
+          // Messages were deleted or changed, replace entire list
+          setMessages(data.messages);
+        }
+      } catch (error) {
+        console.error('Error parsing SSE message:', error);
+      }
+    };
+
+    eventSource.onerror = (error) => {
+      console.error('SSE connection error:', error);
+      // EventSource will automatically try to reconnect
+    };
+
+    // Cleanup on unmount or room change
+    return () => {
+      eventSource.close();
+    };
   }, [roomName]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
