@@ -21,6 +21,7 @@ export default function ChatRoomContent() {
   const [newMessage, setNewMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
+  const [showShareToast, setShowShareToast] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -193,6 +194,31 @@ export default function ChatRoomContent() {
     }
   };
 
+  const handleShareLink = async () => {
+    try {
+      // Generate the share link with the room name as a query parameter
+      const shareUrl = `${
+        window.location.origin
+      }/join-room?room=${encodeURIComponent(roomName)}`;
+
+      // Copy to clipboard
+      await navigator.clipboard.writeText(shareUrl);
+
+      // Show toast notification
+      setShowShareToast(true);
+      setTimeout(() => {
+        setShowShareToast(false);
+      }, 3000);
+    } catch (error) {
+      console.error('Error copying link to clipboard:', error);
+      // Fallback: show the link in an alert if clipboard API fails
+      const shareUrl = `${
+        window.location.origin
+      }/join-room?room=${encodeURIComponent(roomName)}`;
+      alert(`Share this link:\n\n${shareUrl}`);
+    }
+  };
+
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp);
     return date.toLocaleTimeString('en-US', {
@@ -216,6 +242,26 @@ export default function ChatRoomContent() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
       <Header />
+
+      {/* Share Link Toast Notification */}
+      {showShareToast && (
+        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-[#2E2E2E] text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 animate-fade-in">
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+          <span>Link copied to clipboard!</span>
+        </div>
+      )}
 
       <main className="flex-1 flex flex-col container mx-auto px-4 py-6 max-w-6xl">
         {/* Room Indicator */}
@@ -277,7 +323,13 @@ export default function ChatRoomContent() {
             </form>
 
             {/* Action Buttons */}
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-wrap">
+              <button
+                onClick={handleShareLink}
+                className="flex-1 bg-[#4FC3F7] hover:bg-[#4FC3F7]/90 text-white py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
+              >
+                Share Link
+              </button>
               <button
                 onClick={handleExitRoom}
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg"
