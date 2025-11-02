@@ -184,3 +184,98 @@ Try deploying again; it should work now.
 
 ---
 
+_**User (2025-11-02 14:25Z)**_
+
+still getting this error while deploying even though app is starting fine locally  ⨯ useSearchParams() should be wrapped in a suspense boundary at page "/chat-room". Read more: https://nextjs.org/docs/messages/missing-suspense-with-csr-bailout
+    at S (/vercel/path0/.next/server/chunks/ssr/_ba638e0e._.js:2:2111)
+    at p (/vercel/path0/.next/server/chunks/ssr/_ba638e0e._.js:4:4847)
+    at g (/vercel/path0/.next/server/chunks/ssr/[root-of-the-server]__af069725._.js:1:2158)
+    at ir (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:84433)
+    at ia (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86252)
+    at il (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:107981)
+    at is (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:105399)
+    at ii (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:84785)
+    at ia (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:86301)
+    at ia (/vercel/path0/node_modules/next/dist/compiled/next-server/app-page-turbo.runtime.prod.js:2:104739)
+Error occurred prerendering page "/chat-room". Read more: https://nextjs.org/docs/messages/prerender-error
+Export encountered an error on /chat-room/page: /chat-room, exiting the build.
+ ⨯ Next.js build worker exited with code: 1 and signal: null
+Error: Command "npm run build" exited with 1
+
+---
+
+_**Agent (model default, mode Agent)**_
+
+
+
+---
+
+
+Checking the current file and verifying the Suspense setup. If it's still failing, we may need to mark the route as dynamic.
+
+
+---
+
+<tool-use data-tool-type="read" data-tool-name="read_file">
+<details><summary>Tool use: **read_file** • Read file: app/chat-room/page.tsx</summary>
+
+</details>
+</tool-use>
+
+---
+
+<tool-use data-tool-type="grep" data-tool-name="grep">
+<details>
+<summary>Tool use: **grep** • Grep for "useSearchParams" in "app" • 2 matches</summary>
+
+Output mode: content
+
+
+| File | Content | Line |
+|------|------|------|
+| `app\chat-room\page.tsx` | `import \{ useRouter, useSearchParams \} from 'next/navigation';` | L4 |
+| `app\chat-room\page.tsx` | `const searchParams = useSearchParams();` | L51 |
+
+
+</details>
+</tool-use>
+
+---
+
+
+
+---
+
+Adding a route segment config to force dynamic rendering, preventing static generation during build:
+
+
+---
+
+<tool-use data-tool-type="write" data-tool-name="search_replace">
+
+<details><summary>Tool use: **code_edit** • Edit file: app/chat-room/page.tsx</summary>
+
+**Chunk 1**
+Lines added: 3, lines removed: undefined
+
+```diff
+@@ -4,4 +4,7 @@
+  import { useRouter, useSearchParams } from &#39;next/navigation&#39;;
+  import Header from &#39;../components/Header&#39;;
++ 
++ // Force dynamic rendering to prevent static generation
++ export const dynamic = &#39;force-dynamic&#39;;
+  
+  interface Message {
+```
+
+</details>
+
+</tool-use>
+
+---
+
+
+
+---
+
