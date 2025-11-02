@@ -3,10 +3,11 @@ import client from '@/lib/mongodb';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { roomName: string } }
+  { params }: { params: Promise<{ roomName: string }> }
 ) {
   try {
-    const roomName = decodeURIComponent(params.roomName);
+    const { roomName: roomNameParam } = await params;
+    const roomName = decodeURIComponent(roomNameParam);
 
     // Connect to MongoDB (safe to call multiple times)
     await client.connect();
@@ -46,10 +47,11 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { roomName: string } }
+  { params }: { params: Promise<{ roomName: string }> }
 ) {
   try {
-    const roomName = decodeURIComponent(params.roomName);
+    const { roomName: roomNameParam } = await params;
+    const roomName = decodeURIComponent(roomNameParam);
     const body = await request.json();
     const { sender_name, content } = body;
 
@@ -111,10 +113,11 @@ export async function POST(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { roomName: string } }
+  { params }: { params: Promise<{ roomName: string }> }
 ) {
   try {
-    const roomName = decodeURIComponent(params.roomName);
+    const { roomName: roomNameParam } = await params;
+    const roomName = decodeURIComponent(roomNameParam);
 
     // Connect to MongoDB (safe to call multiple times)
     await client.connect();
